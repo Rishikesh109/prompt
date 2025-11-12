@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🤖 Gen AI Chatbot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: "Poppins", sans-serif;
+    }
+    .chat-box {
+      height: 80vh;
+      overflow-y: auto;
+      border-radius: 1rem;
+      background-color: #1e293b;
+      padding: 1rem;
+    }
+    .message {
+      margin: 0.5rem 0;
+      padding: 0.8rem 1rem;
+      border-radius: 0.8rem;
+      max-width: 80%;
+    }
+    .user {
+      background-color: #2563eb;
+      align-self: flex-end;
+    }
+    .bot {
+      background-color: #334155;
+      align-self: flex-start;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen">
+  <h1 class="text-3xl font-bold mb-6 text-blue-400">🤖 Hugging Face AI Chat</h1>
+
+  <div class="chat-box w-full max-w-2xl flex flex-col space-y-2" id="chat-box"></div>
+
+  <div class="w-full max-w-2xl mt-4 flex">
+    <input
+      id="user-input"
+      type="text"
+      placeholder="Type your message..."
+      class="flex-1 p-3 rounded-l-lg text-black focus:outline-none"
+    />
+    <button
+      onclick="sendMessage()"
+      class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg"
+    >
+      Send
+    </button>
+  </div>
+
+  <script>
+    const backendURL = "http://127.0.0.1:8000/chat";
+
+    async function sendMessage() {
+      const input = document.getElementById("user-input");
+      const chatBox = document.getElementById("chat-box");
+      const userMessage = input.value.trim();
+      if (!userMessage) return;
+
+      // Add user message
+      const userDiv = document.createElement("div");
+      userDiv.classList.add("message", "user", "self-end");
+      userDiv.textContent = userMessage;
+      chatBox.appendChild(userDiv);
+      input.value = "";
+
+      // Scroll to bottom
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Add typing indicator
+      const botDiv = document.createElement("div");
+      botDiv.classList.add("message", "bot");
+      botDiv.textContent = "🤖 Typing...";
+      chatBox.appendChild(botDiv);
+
+      try {
+        const response = await fetch(backendURL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: userMessage }),
+        });
+        const data = await response.json();
+        botDiv.textContent = data.reply || "⚠️ Error: No response from model";
+      } catch (error) {
+        botDiv.textContent = "❌ Server error!";
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
+</body>
+</html>
